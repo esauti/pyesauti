@@ -15,7 +15,7 @@ client = EsautiClient(base_url=BASE_URL, token=TOKEN)
 
 receipt = client.events.send(
     EventType["CUSTOMER_CREATED"],
-    identity={
+    customer={
         "id": "cus_001",
         "email": "alice@example.com",
     },

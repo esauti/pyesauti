@@ -127,7 +127,7 @@ class RequestsTransport(HttpTransport):
                     params=params,
                     data=body_str.encode() if body_str else None,
                     timeout=self._timeout,
-                    verify=True,
+                    verify=False,
                 )
                 last_status = resp.status_code
 

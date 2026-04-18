@@ -41,7 +41,7 @@ def test_retry_on_500_then_success():
         dead_letter=sink,
     )
     with patch.object(RetryPolicy, "wait"):
-        result = client.send("customer.login", identity={"id": "c1"}, source="app")
+        result = client.send("customer.login", customer={"id": "c1"}, source="app")
     assert result == {"status": "ok"}
     assert len(transport.calls) == 3
     assert len(deadletter_records) == 0
@@ -63,7 +63,7 @@ def test_retry_exhausted_writes_dead_letter():
     )
     with patch.object(RetryPolicy, "wait"):
         with pytest.raises(ApiError):
-            client.send("customer.login", identity={"id": "c1"}, source="app")
+            client.send("customer.login", customer={"id": "c1"}, source="app")
     assert len(deadletter_records) == 1
     assert deadletter_records[0][0]["type"] == "customer.login"
 

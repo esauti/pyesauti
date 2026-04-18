@@ -2,7 +2,7 @@
 
 All notable changes to the eSauti Python SDK will be documented here.
 
-## [0.1.0] — 2026-04-17
+## [1.0.0] — 2026-04-17
 
 ### Added
 - `EsautiClient` unified entrypoint with `client.api` and `client.events`

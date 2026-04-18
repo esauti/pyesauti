@@ -64,3 +64,4 @@ deadletter/
 # OS
 .DS_Store
 Thumbs.db
+openapi.yml

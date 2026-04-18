@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "esauti"
-version = "0.1.0"
+version = "1.0.0"
 description = "Production-ready Python SDK for eSauti — REST API + Event Injection"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -22,7 +22,7 @@ classifiers = [
     "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 dependencies = [
-    "requests>=2.31.0",
+    "requests>=2.20.0",
     "PyYAML>=6.0",
 ]
 

@@ -77,7 +77,7 @@ Core requirements (must implement)
   - events.build(event_type, identity, data, context?, consent?, occurred_at?, id?) -> envelope
   - events.send(event_type, payload_or_envelope, options?) -> receipt
 - Default endpoint for events:
-  - {events_endpoint from sdk_config.json} else "/api/integrations/events"
+  - {events_endpoint from sdk_config.json} else "/v1/inbound/event"
 - Required headers on event send:
   - Content-Type: application/json
   - X-eSauti-Source: value from sdk_config.json (fallback "sdk")

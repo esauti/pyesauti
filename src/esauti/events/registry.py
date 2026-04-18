@@ -20,17 +20,8 @@ class EventDefinition:
 
 def _load_registry(path=None):
     if path is None:
-        candidates = [
-            Path(__file__).parents[4] / "registry.json",
-            Path(__file__).parents[3] / "registry.json",
-            Path(__file__).parent / "registry.json",
-        ]
-        for c in candidates:
-            if c.exists():
-                path = c
-                break
-        else:
-            return {}
+        path = Path(__file__).parents[1] / "event-registry.json"
+
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     result = {}
     for ev in raw.get("events", []):
@@ -55,7 +46,7 @@ _REGISTRY = None
 
 def get_registry(path=None):
     global _REGISTRY
-    if _REGISTRY is None:
+    if not _REGISTRY:
         _REGISTRY = _load_registry(path)
     return _REGISTRY
 

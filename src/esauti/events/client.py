@@ -45,7 +45,8 @@ class EventsClient:
         self,
         event_type,
         *,
-        identity: dict[str, Any],
+        customer: dict[str, Any],
+        entity: dict[str, Any] | None = None,
         data: dict[str, Any] | None = None,
         source: str | None = None,
         context: dict[str, Any] | None = None,
@@ -57,7 +58,8 @@ class EventsClient:
         """Build an event envelope without sending."""
         return build_envelope(
             event_type,
-            identity=identity,
+            customer=customer,
+            entity=entity,
             data=data,
             source=source or self._source,
             context=context,
@@ -71,7 +73,8 @@ class EventsClient:
         self,
         event_type,
         *,
-        identity: dict[str, Any] | None = None,
+        customer: dict[str, Any] | None = None,
+        entity: dict[str, Any] | None = None,
         data: dict[str, Any] | None = None,
         source: str | None = None,
         context: dict[str, Any] | None = None,
@@ -83,15 +86,20 @@ class EventsClient:
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
         """
-        Build (or accept pre-built) envelope, validate, then POST to eSauti.
-        Retries on transient failures; writes to dead-letter on permanent failure.
+        Build (or accept a pre-built) envelope, validate, then POST to eSauti.
+
+        ``customer`` identifies *who* triggered the event.
+        ``entity``   identifies *what* was affected (order, product, ticket…).
+        When ``entity`` is omitted it defaults to the resource portion of
+        ``event_type`` + ``customer["id"]``.
         """
         if envelope is None:
-            if identity is None:
-                raise ValueError("identity is required when envelope is not provided")
+            if customer is None:
+                raise ValueError("customer is required when envelope is not provided")
             envelope = self.build(
                 event_type,
-                identity=identity,
+                customer=customer,
+                entity=entity,
                 data=data,
                 source=source,
                 context=context,

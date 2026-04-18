@@ -1,11 +1,17 @@
 """eSauti Python SDK — event envelope builder + validator."""
 from __future__ import annotations
-import uuid
+import random
+import time
 from datetime import datetime, timezone
 from typing import Any
 
 from ..exceptions import EventValidationError
 from .registry import get_registry
+
+
+def _generate_event_id() -> str:
+    """Generate a sortable, human-readable event ID: evt_<unix_ts>_<5-digit random>."""
+    return f"evt_{int(time.time())}_{random.randint(10000, 99999)}"
 
 
 def _now_iso() -> str:
@@ -22,7 +28,8 @@ def _resolve_event_type(event_type) -> str:
 def build_envelope(
     event_type,
     *,
-    identity: dict[str, Any],
+    customer: dict[str, Any],
+    entity: dict[str, Any] | None = None,
     data: dict[str, Any] | None = None,
     source: str = "sdk",
     context: dict[str, Any] | None = None,
@@ -37,7 +44,10 @@ def build_envelope(
     Parameters
     ----------
     event_type: EventType enum member or plain string, e.g. "customer.created"
-    identity:   customer identity dict, e.g. {"id": "cus_123", "email": "..."}
+    customer:   who triggered the event, e.g. {"id": "cus_123", "email": "..."}
+    entity:     the business object affected by the event, e.g. {"type": "order", "id": "ord_456"}.
+                Defaults to {"type": <resource part of event_type>, "id": customer["id"]}
+                when omitted — use this when customer and affected entity differ.
     data:       event properties dict
     source:     source system name
     context:    optional context dict
@@ -47,16 +57,19 @@ def build_envelope(
     external_event_id: provider-specific event id
     """
     et = _resolve_event_type(event_type)
+    default_entity_type = et.split(".")[0] if "." in et else et
+    resolved_entity: dict[str, Any] = entity if entity is not None else {
+        "type": default_entity_type,
+        "id": customer.get("id", ""),
+    }
+
     envelope: dict[str, Any] = {
-        "id": event_id or str(uuid.uuid4()),
+        "id": event_id or _generate_event_id(),
         "type": et,
         "occurred_at": occurred_at or _now_iso(),
         "source": source,
-        "customer": identity,
-        "entity": {
-            "type": identity.get("type", et.split(".")[0] if "." in et else et),
-            "id": identity.get("id", ""),
-        },
+        "customer": customer,
+        "entity": resolved_entity,
         "properties": data or {},
     }
     if external_event_id:

@@ -1,6 +1,6 @@
 Metadata-Version: 2.4
 Name: esauti
-Version: 0.1.0
+Version: 1.0.0
 Summary: Production-ready Python SDK for eSauti — REST API + Event Injection
 Author-email: eSauti <sdk@esauti.com>
 License: MIT License
@@ -41,7 +41,7 @@ Classifier: Topic :: Software Development :: Libraries :: Python Modules
 Requires-Python: >=3.10
 Description-Content-Type: text/markdown
 License-File: LICENSE
-Requires-Dist: requests>=2.31.0
+Requires-Dist: requests>=2.20.0
 Requires-Dist: PyYAML>=6.0
 Provides-Extra: dev
 Requires-Dist: pytest>=7.4; extra == "dev"

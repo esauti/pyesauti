@@ -38,13 +38,13 @@ def test_event_type_enum():
 def test_build_envelope_defaults():
     env = build_envelope(
         "order.created",
-        identity={"id": "cus_1"},
+        customer={"id": "cus_1"},
         data={"value": 99.0},
     )
     assert env["type"] == "order.created"
     assert env["customer"]["id"] == "cus_1"
     assert env["properties"]["value"] == 99.0
-    assert "id" in env
+    assert env["id"].startswith("evt_")   # evt_<ts>_<rand>
     assert "occurred_at" in env
 
 
@@ -53,17 +53,37 @@ def test_build_envelope_with_enum():
     EventType = get_event_type_enum()
     env = build_envelope(
         EventType["CUSTOMER_CREATED"],
-        identity={"id": "c1"},
+        customer={"id": "c1"},
         source="test",
     )
     assert env["type"] == "customer.created"
     assert env["source"] == "test"
 
 
+def test_build_envelope_explicit_entity():
+    """customer and entity can be different objects."""
+    env = build_envelope(
+        "order.created",
+        customer={"id": "cus_1", "email": "alice@example.com"},
+        entity={"type": "order", "id": "ord_999"},
+        data={"value": 42.0},
+    )
+    assert env["customer"]["id"] == "cus_1"
+    assert env["entity"]["id"] == "ord_999"
+    assert env["entity"]["type"] == "order"
+
+
+def test_build_envelope_entity_defaults_from_customer():
+    """When entity is omitted, entity.id mirrors customer.id."""
+    env = build_envelope("customer.created", customer={"id": "cus_2"})
+    assert env["entity"]["id"] == "cus_2"
+    assert env["entity"]["type"] == "customer"
+
+
 def test_validate_envelope_passes():
     env = build_envelope(
         "customer.created",
-        identity={"id": "cus_x"},
+        customer={"id": "cus_x"},
         source="myapp",
     )
     validate_envelope(env)  # should not raise
@@ -96,7 +116,7 @@ def test_idempotency_key_generated():
         base_url="https://example.com",
         retry_policy=RetryPolicy(max_attempts=1),
     )
-    client.send("customer.login", identity={"id": "c1"}, source="app")
+    client.send("customer.login", customer={"id": "c1"}, source="app")
     call = transport.calls[0]
     assert "Idempotency-Key" in call["headers"]
     ikey = call["headers"]["Idempotency-Key"]
@@ -112,8 +132,29 @@ def test_idempotency_key_custom():
     )
     client.send(
         "customer.login",
-        identity={"id": "c1"},
+        customer={"id": "c1"},
         source="app",
         idempotency_key="my-fixed-key",
     )
     assert transport.calls[0]["headers"]["Idempotency-Key"] == "my-fixed-key"
+
+
+@pytest.mark.skip(reason="integration test — requires a live eSauti instance")
+def test_fisher():
+    from esauti import EsautiClient
+
+    client = EsautiClient(
+        base_url="https://mautic.ddev.site",
+        token="YOUR_BEARER_TOKEN",
+        hmac_secret="esauti_Ip0KC5SNV8NQT8XygjO3WQgfT1ziHqTQ_6poV_K1wNY",
+        debug=False,
+    )
+
+    receipt = client.events.send(
+        "order.created",
+        customer={"id": "cus_456"},
+        entity={"type": "order", "id": "ord_001"},
+        data={"value": 99.99, "currency": "USD"},
+        source="shopify",
+    )
+    # print(receipt)

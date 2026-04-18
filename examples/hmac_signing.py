@@ -21,9 +21,9 @@ client = EsautiClient(
 
 receipt = client.events.send(
     "order.created",
-    identity={"id": "cus_456", "email": "bob@example.com"},
+    customer={"id": "cus_456", "email": "bob@example.com"},
+    entity={"type": "order", "id": "ord_789"},
     data={
-        "entity": {"id": "ord_789"},
         "value": 149.99,
         "currency": "USD",
     },

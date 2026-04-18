@@ -5,8 +5,7 @@ Production-ready Python SDK for eSauti. Supports both the REST API (OpenAPI-back
 ## Requirements
 
 - Python 3.10+
-- `requests >= 2.31`
-- `PyYAML >= 6.0`
+- `requests >= 2.25`
 
 ## Installation
 
