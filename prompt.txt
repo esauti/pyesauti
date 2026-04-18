@@ -1,0 +1,147 @@
+{LANGUAGE} = Python 3.10+
+Use pyproject.toml, typing, dataclasses or pydantic (prefer stdlib dataclasses unless validation needs pydantic).
+HTTP: requests (sync). Optionally structure for httpx later.
+Tests: pytest.
+
+--------------
+
+Generate a production-ready SDK project for eSauti in {LANGUAGE}.
+
+Goal
+Create a single-language SDK that supports BOTH:
+(A) Normal eSauti REST API defined by OpenAPI spec (openapi.yaml/json)
+(B) Event Injection API driven by event registry JSON (event_registry.json)
+
+Inputs (files available in workspace)
+- ./openapi.yaml (or ./openapi.json)
+- ./registry.json
+
+Output
+Generate a complete repository for {LANGUAGE} only, ready to publish using the standard package manager for that language.
+Repository name: {REPO_NAME}
+Package/module name: {PACKAGE_NAME}
+Version: read from sdk_config.json (fallback {VERSION})
+
+Core requirements (must implement)
+
+1) Public API (unified client)
+- Implement EsautiClient as the main entrypoint.
+- Constructor signature should accept:
+  - base_url (string)
+  - auth (Bearer token and optionally HMAC settings)
+  - options (timeouts, retries, debug)
+- Expose:
+  - client.api   // normal OpenAPI-backed module
+  - client.events // event injection module
+
+2) HTTP Transport abstraction
+- Implement an HttpTransport interface with:
+  - request(method, path, headers, query, json_body) -> Response
+- Provide a default implementation using the most idiomatic popular HTTP library for {LANGUAGE}.
+- Must support timeouts and TLS.
+- Must support middleware/interceptors for:
+  - auth headers
+  - request id
+  - logging/redaction
+
+3) Authentication
+- Bearer token auth:
+  - Authorization: Bearer <token>
+- Optional HMAC signing for events:
+  - X-eSauti-Timestamp: unix seconds
+  - X-eSauti-Signature: sha256=<hex>
+  - signature base string:
+      METHOD + "\n" + PATH + "\n" + TIMESTAMP + "\n" + BODY_JSON
+- Auth must be pluggable: BearerAuth, HmacAuth (events only), CompositeAuth (Bearer + HMAC).
+
+4) OpenAPI module (client.api)
+- Parse the OpenAPI spec.
+- Provide an API client capable of calling endpoints from the spec:
+  - build URL with path params + query params
+  - serialize JSON body
+  - parse JSON responses
+- Strategy:
+  - If code generation is feasible in {LANGUAGE} without external binaries, generate typed endpoint functions and models.
+  - If not, implement a minimal runtime OpenAPI client:
+    - a generic call(operation_id, params) method
+    - plus generated convenience methods for common tags/paths.
+- Ensure correct error mapping:
+  - non-2xx -> raise ApiError(status, body, headers)
+
+5) Events module (client.events)
+- Parse event_registry.json and generate:
+  - EventType constants/enums for all event types
+  - Typed event builders (if idiomatic), otherwise structured dict builders
+  - Validator that checks required fields per event type
+- Implement:
+  - events.build(event_type, identity, data, context?, consent?, occurred_at?, id?) -> envelope
+  - events.send(event_type, payload_or_envelope, options?) -> receipt
+- Default endpoint for events:
+  - {events_endpoint from sdk_config.json} else "/api/integrations/events"
+- Required headers on event send:
+  - Content-Type: application/json
+  - X-eSauti-Source: value from sdk_config.json (fallback "sdk")
+  - X-Request-Id: UUID
+  - Idempotency-Key: UUID (if not provided)
+  - Authorization (if configured)
+  - HMAC headers (if configured)
+
+6) Reliability
+- Retry policy:
+  - retry on 408, 429, 500, 502, 503, 504 and network errors
+  - exponential backoff + jitter
+  - max attempts configurable
+- For event sending, retry is safe because Idempotency-Key is present.
+- Implement DeadLetter sink:
+  - default: write failed event envelopes to "./deadletter/events.jsonl"
+  - provide hook/callback to override.
+
+7) Logging & redaction
+- Provide debug logging.
+- Must redact:
+  - Authorization token
+  - signatures
+  - optionally PII (email/phone) using a config option.
+
+8) Tests
+- Use the standard test framework for {LANGUAGE}.
+- Include tests for:
+  - HMAC signature correctness
+  - idempotency key generation
+  - retry logic
+  - event validation using registry
+  - OpenAPI request formatting (path/query/body)
+
+9) Examples
+- Provide examples showing:
+  - calling a normal OpenAPI endpoint (e.g., list contacts or create contact)
+  - sending an event using events.send()
+  - enabling HMAC signing for events
+
+Project structure
+- Use idiomatic packaging layout for {LANGUAGE}.
+- Must include:
+  - README with install + quickstart
+  - CHANGELOG (optional)
+  - LICENSE
+  - examples/
+  - tests/
+  - src/
+
+Important constraints
+- This SDK must be integration-friendly (for WordPress, Shopify, custom apps).
+- Do NOT include WooCommerce-specific or WordPress-specific code.
+- The Events module must work even if OpenAPI module is not used.
+
+Implementation notes
+- Treat openapi.yaml/json and event_registry.json as source of truth.
+- If the registry format is not obvious, infer it from the file:
+  - event types list
+  - required fields
+  - field types and descriptions
+- Keep the implementation strict but pragmatic: validate required fields and basic types at minimum.
+
+Output format
+- Print file tree
+- Then output each file content in full.
+- Ensure the project can be built and tests run with standard commands for {LANGUAGE}.
