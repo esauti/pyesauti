@@ -16,8 +16,8 @@ pip install esauti
 Or from source:
 
 ```bash
-git clone https://github.com/esauti/esauti-python
-cd esauti-python
+git clone https://github.com/esauti/pyesauti
+cd pyesauti
 pip install -e ".[dev]"
 ```
 
@@ -29,7 +29,7 @@ pip install -e ".[dev]"
 from esauti import EsautiClient
 
 client = EsautiClient(
-    base_url="https://your-instance.example.com/api",
+    base_url="https://your-instance.esauti.com/api",
     token="YOUR_BEARER_TOKEN",
 )
 
@@ -38,7 +38,7 @@ contacts = client.api.contacts.list(limit=10)
 print(contacts)
 
 # Create a contact
-contact = client.api.contacts.create({"firstname": "Jane", "email": "jane@example.com"})
+contact = client.api.contacts.create({"firstname": "Jane", "email": "jane@esauti.com"})
 print(contact)
 ```
 
@@ -49,13 +49,13 @@ from esauti import EsautiClient
 from esauti.events import EventType
 
 client = EsautiClient(
-    base_url="https://your-instance.example.com",
+    base_url="https://your-instance.esauti.com",
     token="YOUR_BEARER_TOKEN",
 )
 
 receipt = client.events.send(
     EventType.CUSTOMER_CREATED,
-    identity={"id": "cus_123", "email": "jane@example.com"},
+    identity={"id": "cus_123", "email": "jane@esauti.com"},
     data={"status": "active"},
     source="my-app",
 )
@@ -68,7 +68,7 @@ print(receipt)
 from esauti import EsautiClient
 
 client = EsautiClient(
-    base_url="https://your-instance.example.com",
+    base_url="https://your-instance.esauti.com",
     token="YOUR_BEARER_TOKEN",
     hmac_secret="your-hmac-secret",
 )

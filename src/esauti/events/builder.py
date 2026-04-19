@@ -37,6 +37,7 @@ def build_envelope(
     occurred_at: str | None = None,
     event_id: str | None = None,
     external_event_id: str | None = None,
+    esauti: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """
     Build a canonical eSauti event envelope.
@@ -55,6 +56,9 @@ def build_envelope(
     occurred_at: ISO-8601 timestamp (defaults to now)
     event_id:   optional stable event id (UUID)
     external_event_id: provider-specific event id
+    esauti:     optional eSauti tracking context, e.g.
+                ``{"id": "123", "device_id": "abc"}``
+                Both keys are optional; only non-empty values are included.
     """
     et = _resolve_event_type(event_type)
     default_entity_type = et.split(".")[0] if "." in et else et
@@ -78,6 +82,14 @@ def build_envelope(
         envelope["context"] = context
     if consent:
         envelope["consent"] = consent
+    if esauti:
+        esauti_block: dict[str, str] = {}
+        if esauti.get("id"):
+            esauti_block["id"] = str(esauti["id"])
+        if esauti.get("device_id"):
+            esauti_block["device_id"] = str(esauti["device_id"])
+        if esauti_block:
+            envelope["esauti"] = esauti_block
     return envelope
 
 

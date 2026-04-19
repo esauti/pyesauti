@@ -80,6 +80,33 @@ def test_build_envelope_entity_defaults_from_customer():
     assert env["entity"]["type"] == "customer"
 
 
+def test_build_envelope_mautic_context():
+    """esauti block is included when provided."""
+    env = build_envelope(
+        "page.viewed",
+        customer={"id": "cus_3"},
+        esauti={"id": "42", "device_id": "dev_abc"},
+    )
+    assert env["esauti"]["id"] == "42"
+    assert env["esauti"]["device_id"] == "dev_abc"
+
+
+def test_build_envelope_mautic_partial():
+    """esauti block with only id omits device_id."""
+    env = build_envelope(
+        "page.viewed",
+        customer={"id": "cus_4"},
+        esauti={"id": "99"},
+    )
+    assert env["esauti"] == {"id": "99"}
+
+
+def test_build_envelope_mautic_omitted():
+    """No esauti block when parameter is not passed."""
+    env = build_envelope("page.viewed", customer={"id": "cus_5"})
+    assert "esauti" not in env
+
+
 def test_validate_envelope_passes():
     env = build_envelope(
         "customer.created",

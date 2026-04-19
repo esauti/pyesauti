@@ -19,7 +19,7 @@ class EventsClient:
 
         receipt = client.events.send(
             EventType.ORDER_CREATED,
-            identity={"id": "cus_123"},
+            customer={"id": "cus_123"},
             data={"value": 99.0, "currency": "USD"},
         )
     """
@@ -54,6 +54,7 @@ class EventsClient:
         occurred_at: str | None = None,
         event_id: str | None = None,
         external_event_id: str | None = None,
+        esauti: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         """Build an event envelope without sending."""
         return build_envelope(
@@ -67,6 +68,7 @@ class EventsClient:
             occurred_at=occurred_at,
             event_id=event_id,
             external_event_id=external_event_id,
+            esauti=esauti,
         )
 
     def send(
@@ -82,6 +84,7 @@ class EventsClient:
         occurred_at: str | None = None,
         event_id: str | None = None,
         external_event_id: str | None = None,
+        esauti: dict[str, Any] | None = None,
         envelope: dict[str, Any] | None = None,
         idempotency_key: str | None = None,
     ) -> dict[str, Any]:
@@ -92,6 +95,8 @@ class EventsClient:
         ``entity``   identifies *what* was affected (order, product, ticket…).
         When ``entity`` is omitted it defaults to the resource portion of
         ``event_type`` + ``customer["id"]``.
+        ``esauti``   optional eSauti tracking context:
+                     ``{"id": "123", "device_id": "abc"}``
         """
         if envelope is None:
             if customer is None:
@@ -107,6 +112,7 @@ class EventsClient:
                 occurred_at=occurred_at,
                 event_id=event_id,
                 external_event_id=external_event_id,
+                esauti=esauti,
             )
 
         validate_envelope(envelope)
