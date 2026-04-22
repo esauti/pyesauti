@@ -6,6 +6,7 @@ src/esauti/_logging.py
 src/esauti/auth.py
 src/esauti/client.py
 src/esauti/deadletter.py
+src/esauti/event-registry.json
 src/esauti/exceptions.py
 src/esauti/py.typed
 src/esauti/retry.py

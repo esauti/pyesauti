@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "esauti"
-version = "1.0.0"
+version = "1.0.1"
 description = "Production-ready Python SDK for eSauti — REST API + Event Injection"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -43,7 +43,7 @@ Documentation = "https://docs.esauti.com/sdk/python"
 where = ["src"]
 
 [tool.setuptools.package-data]
-"esauti" = ["py.typed"]
+"esauti" = ["py.typed", "event-registry.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
