@@ -1,6 +1,6 @@
 # eSauti Python SDK
 
-Production-ready Python SDK for eSauti. Supports both the REST API (OpenAPI-backed) and the Event Injection API (registry-driven).
+Production-ready Python SDK for eSauti. Supports both the REST API and the Event Injection API.
 
 ## Requirements
 
@@ -125,6 +125,21 @@ src/esauti/
     ├── builder.py      # Event envelope builder + validator
     └── client.py       # EventsClient (build / send)
 ```
+
+## Documentation
+
+| Document                                             | Description                                         |
+|------------------------------------------------------|-----------------------------------------------------|
+| [01 – Installation & Setup](docs/01-installation.md) | Requirements, pip install, environment variables    |
+| [02 – Getting Started](docs/02-getting-started.md)   | Your first API call and first event in 5 minutes    |
+| [03 – Authentication](docs/03-authentication.md)     | Bearer tokens, API keys, HMAC signing               |
+| [04 – REST API Module](docs/04-api-module.md)        | Contacts, campaigns, forms and all resource methods |
+| [05 – Events Module](docs/05-events-module.md)       | Building, validating and sending canonical events   |
+| [06 – Event Types Reference](docs/06-event-types.md) | All 225 canonical event type constants              |
+| [07 – Error Handling](docs/07-error-handling.md)     | ApiError, TransportError, EventValidationError      |
+| [08 – Reliability](docs/08-reliability.md)           | Retry policy, dead-letter sink, idempotency         |
+| [09 – Logging](docs/09-logging.md)                   | Debug logging, PII redaction                        |
+| [10 – Advanced](docs/10-advanced.md)                 | Custom transport, testing, multi-tenant usage       |
 
 ## Changelog
 

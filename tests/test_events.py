@@ -80,7 +80,7 @@ def test_build_envelope_entity_defaults_from_customer():
     assert env["entity"]["type"] == "customer"
 
 
-def test_build_envelope_mautic_context():
+def test_build_envelope_esauti_context():
     """esauti block is included when provided."""
     env = build_envelope(
         "page.viewed",
@@ -91,7 +91,7 @@ def test_build_envelope_mautic_context():
     assert env["esauti"]["device_id"] == "dev_abc"
 
 
-def test_build_envelope_mautic_partial():
+def test_build_envelope_esauti_partial():
     """esauti block with only id omits device_id."""
     env = build_envelope(
         "page.viewed",
@@ -101,7 +101,7 @@ def test_build_envelope_mautic_partial():
     assert env["esauti"] == {"id": "99"}
 
 
-def test_build_envelope_mautic_omitted():
+def test_build_envelope_esauti_omitted():
     """No esauti block when parameter is not passed."""
     env = build_envelope("page.viewed", customer={"id": "cus_5"})
     assert "esauti" not in env
@@ -171,7 +171,7 @@ def test_fisher():
     from esauti import EsautiClient
 
     client = EsautiClient(
-        base_url="https://mautic.ddev.site",
+        base_url="https://esauti.com",
         token="YOUR_BEARER_TOKEN",
         hmac_secret="esauti_Ip0KC5SNV8NQT8XygjO3WQgfT1ziHqTQ_6poV_K1wNY",
         debug=False,

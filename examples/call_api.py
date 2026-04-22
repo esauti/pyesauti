@@ -7,7 +7,7 @@ Usage:
 import os
 from esauti import EsautiClient
 
-BASE_URL = os.getenv("ESAUTI_BASE_URL", "https://mautic.example.com/api")
+BASE_URL = os.getenv("ESAUTI_BASE_URL", "https://example.esauti.com/api")
 TOKEN = os.getenv("ESAUTI_TOKEN", "change-me")
 
 client = EsautiClient(base_url=BASE_URL, token=TOKEN, debug=True)

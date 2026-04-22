@@ -8,7 +8,7 @@ import os
 from esauti import EsautiClient
 from esauti.events import EventType
 
-BASE_URL = os.getenv("ESAUTI_BASE_URL", "https://mautic.example.com")
+BASE_URL = os.getenv("ESAUTI_BASE_URL", "https://example.esauti.com")
 TOKEN = os.getenv("ESAUTI_TOKEN", "change-me")
 
 client = EsautiClient(base_url=BASE_URL, token=TOKEN)

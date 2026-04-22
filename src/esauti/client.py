@@ -18,7 +18,7 @@ class EsautiClient:
     Parameters
     ----------
     base_url : str
-        Base URL of the eSauti / Mautic instance, e.g. ``https://mautic.example.com/api``
+        Base URL of the eSauti instance, e.g. ``https://example.esauti.com/api``
     token : str, optional
         Bearer token for Authorization header.
     hmac_secret : str, optional

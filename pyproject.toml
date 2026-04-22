@@ -9,7 +9,7 @@ description = "Production-ready Python SDK for eSauti — REST API + Event Injec
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.10"
-authors = [{ name = "eSauti", email = "sdk@esauti.com" }]
+authors = [{ name = "eSauti", email = "plugin@esauti.com" }]
 keywords = ["esauti", "sdk", "events", "marketing", "automation"]
 classifiers = [
     "Development Status :: 4 - Beta",
